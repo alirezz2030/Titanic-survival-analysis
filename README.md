@@ -207,7 +207,7 @@ Python · JupyterLab · Pandas · NumPy · Matplotlib · Seaborn · SciPy · Sta
 **Alireza** — Data Analyst / Machine Learning Enthusiast
 
 GitHub: [@alirezz2030](https://github.com/alirezz2030)  
-LinkedIn: [linkedin.com/in/alireza](https://linkedin.com/in/alireza)
+LinkedIn: [linkedin.com/in/NarimanNamjo](https://linkedin.com/in/NarimanNamjo)
 
 ---
 
