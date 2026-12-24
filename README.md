@@ -1,277 +1,214 @@
 # Titanic Survival Analysis
 
-An end-to-end data analysis and machine learning project exploring the factors associated with passenger survival on the Titanic.
+**End-to-end data analysis & machine learning portfolio project — predicting passenger survival on the RMS Titanic.**
 
-The project covers data understanding, data cleaning, exploratory data analysis (EDA), statistical analysis, feature engineering, and binary classification using Python and Scikit-Learn.
+<p align="center">
+  <img src="reports/figures/survival_distribution.png" alt="Survival Distribution" width="300"/>
+  <img src="reports/figures/survival_by_gender.png" alt="Survival by Gender" width="300"/>
+</p>
 
-## Project Overview
+---
 
-The goal is to investigate passenger characteristics and build machine learning models that predict whether a passenger survived the Titanic disaster.
+## 🎯 Project Overview
 
-**Problem type:** Binary Classification
+The goal of this project is to investigate passenger characteristics and build machine learning models that predict whether a passenger survived the Titanic disaster. It covers the full data-science workflow: **data understanding → cleaning → EDA → statistical analysis → feature engineering → model training → evaluation → deployment-ready artifact.**
 
-**Target variable:** `survived`
+**Problem type:** Binary Classification  
+**Target variable:** `survived` (0 = did not survive, 1 = survived)  
+**Dataset:** 891 passengers, 15 features (Kaggle Titanic / seaborn)
 
-- `0` — Did not survive
-- `1` — Survived
+---
 
-## Project Objectives
+## 📊 Key Findings at a Glance
 
-- Understand the structure and quality of the Titanic dataset.
-- Identify and handle missing values.
-- Explore passenger demographics and survival patterns.
-- Perform statistical tests to investigate relationships between variables.
-- Engineer useful features for predictive modeling.
-- Train and compare multiple classification algorithms.
-- Evaluate model performance using appropriate metrics.
-- Save the final trained model and analysis reports.
-
-## Dataset
-
-This project uses the Titanic passenger dataset with 891 records and 15 original columns.
-
-The dataset contains information such as:
-
-| Column | Description |
+| Insight | Finding |
 |---|---|
-| `survived` | Survival status (0 or 1) |
-| `pclass` | Passenger ticket class |
-| `sex` | Passenger gender |
-| `age` | Passenger age |
-| `sibsp` | Number of siblings or spouses aboard |
-| `parch` | Number of parents or children aboard |
-| `fare` | Passenger fare |
-| `embarked` | Port of embarkation |
-| `class` | Ticket class label |
-| `who` | Passenger category |
-| `adult_male` | Whether the passenger was an adult male |
-| `deck` | Cabin deck |
-| `embark_town` | Embarkation town |
-| `alive` | Survival label |
-| `alone` | Whether the passenger traveled alone |
+| **Overall survival rate** | 38.38% |
+| **Survival by gender** | Female 74.20% vs Male 18.89% |
+| **Survival by class** | 1st: 62.96% &nbsp;|&nbsp; 2nd: 47.28% &nbsp;|&nbsp; 3rd: 24.24% |
+| **Traveling with family** | With family: 50.56% vs Alone: 30.35% |
+| **Best model** | Tuned Random Forest |
+| **Best ROC AUC (CV)** | 0.87 |
+| **Test accuracy** | 0.82 |
 
-The cleaned dataset is stored in `data/processed/titanic_cleaned.csv`.
+<p align="center">
+  <img src="reports/figures/survival_by_class.png" alt="Survival by Class" width="300"/>
+  <img src="reports/figures/correlation_heatmap.png" alt="Correlation Heatmap" width="350"/>
+</p>
 
-## Project Workflow
+---
 
-The project is organized into five Jupyter Notebooks.
+## 🧠 Machine Learning Results
 
-### 01 — Business Understanding
+Five algorithms were compared using **stratified 5-fold cross-validation**. The final model was evaluated on a held-out test set.
 
-- Define the business problem.
-- Establish project objectives.
-- Identify the target variable.
-- Define the analytical questions.
+### Model comparison (cross-validation)
 
-### 02 — Data Cleaning
+| Model | Accuracy | Precision | Recall | F1 Score | ROC AUC |
+|---|---:|---:|---:|---:|---:|
+| SVM | 0.82 | 0.80 | 0.71 | 0.75 | 0.84 |
+| Random Forest | 0.81 | 0.80 | 0.69 | 0.74 | **0.87** |
+| Logistic Regression | 0.80 | 0.76 | 0.70 | 0.72 | 0.86 |
+| Decision Tree | 0.81 | 0.82 | 0.65 | 0.72 | 0.84 |
 
-- Inspect the dataset structure.
-- Identify missing values.
-- Investigate potential duplicate records.
-- Handle missing values.
-- Check data types and data quality.
+**Best model:** Tuned Random Forest (selected on ROC AUC)
 
-### 03 — Exploratory Data Analysis (EDA)
+### Final model — test set performance
 
-- Analyze numerical and categorical variables.
-- Explore survival distributions.
-- Compare survival rates across passenger groups.
-- Investigate relationships between passenger characteristics.
-- Visualize distributions, correlations, and potential outliers.
-
-### 04 — Statistical Analysis
-
-- Descriptive statistics.
-- Probability and conditional probability.
-- Bayes' theorem.
-- Confidence intervals.
-- Bootstrap analysis.
-- Chi-Square tests.
-- Mann–Whitney U test.
-- Welch's independent samples t-test.
-- Pearson and Spearman correlations.
-- Effect size analysis using Cohen's d and Cramér's V.
-
-### 05 — Machine Learning
-
-- Prepare features and target.
-- Create additional features such as family size and traveling-alone status.
-- Split the data into training and testing sets.
-- Build preprocessing pipelines.
-- Train classification models.
-- Compare models using cross-validation.
-- Tune Random Forest hyperparameters.
-- Evaluate the selected model.
-- Analyze feature importance.
-- Save the trained model and evaluation reports.
-
-## Machine Learning Models
-
-The following algorithms are evaluated:
-
-1. Logistic Regression
-2. Decision Tree Classifier
-3. Random Forest Classifier
-4. Support Vector Machine (SVM)
-5. Dummy Classifier (Baseline)
-
-## Model Evaluation
-
-Models are compared using:
-
-| Metric | Purpose |
-|---|---|
-| Accuracy | Overall proportion of correct predictions |
-| Precision | Proportion of predicted survivors who actually survived |
-| Recall | Proportion of actual survivors correctly identified |
-| F1 Score | Harmonic mean of precision and recall |
-| ROC AUC | Ability to rank survivors above non-survivors |
-
-Stratified 5-fold cross-validation is used for model comparison. The final selected model is evaluated on a held-out test set.
-
-### Final Model Results
-
-Update this table with the actual results produced by Notebook 05.
-
-| Metric | Test Result |
+| Metric | Score |
 |---|---:|
-| Accuracy | TBD |
-| Precision | TBD |
-| Recall | TBD |
-| F1 Score | TBD |
-| ROC AUC | TBD |
+| Accuracy | 0.82 |
+| Precision | 0.82 |
+| Recall | 0.67 |
+| F1 Score | 0.74 |
+| ROC AUC | 0.83 |
 
-**Best Model:** Add the actual selected model name here.
+### Confusion matrix
 
-## Project Structure
+| | Predicted: Not Survived | Predicted: Survived |
+|---|---:|---:|
+| **Actual: Not Survived** | 100 | 10 |
+| **Actual: Survived** | 23 | 46 |
 
-```text
+<p align="center">
+  <img src="reports/figures/confusion_matrix.png" alt="Confusion Matrix" width="300"/>
+  <img src="reports/figures/roc_curve.png" alt="ROC Curve" width="300"/>
+</p>
+
+### Feature importance
+
+<p align="center">
+  <img src="reports/figures/feature_importance.png" alt="Feature Importance" width="400"/>
+</p>
+
+---
+
+## 📈 Statistical Analysis
+
+Hypothesis tests confirmed strong relationships between passenger characteristics and survival:
+
+| Test | Statistic | P-Value | Significant |
+|---|---:|---:|:---:|
+| Chi-Square: Gender vs Survival | 260.72 | < 0.001 | ✅ |
+| Chi-Square: Class vs Survival | 102.89 | < 0.001 | ✅ |
+| Mann-Whitney U: Fare | 129,951.5 | < 0.001 | ✅ |
+| Welch T-Test: Age | -1.90 | 0.058 | ❌ |
+
+**Interpretation:** Gender, passenger class, and fare are strongly associated with survival. Age alone is not a statistically significant predictor in this sample.
+
+---
+
+## 🗂️ Project Structure
+
+```
 titanic-survival-analysis/
 │
 ├── data/
 │   ├── raw/
-│   │   └── titanic.csv
-│   │
+│   │   └── titanic.csv              # Original dataset (891 records)
 │   └── processed/
-│       └── titanic_cleaned.csv
+│       └── titanic_cleaned.csv      # Cleaned, model-ready dataset
 │
 ├── notebooks/
-│   ├── 01_business_understanding.ipynb
+│   ├── 01_data_understanding.ipynb
 │   ├── 02_data_cleaning.ipynb
 │   ├── 03_exploratory_data_analysis.ipynb
 │   ├── 04_statistical_analysis.ipynb
 │   └── 05_machine_learning.ipynb
 │
-├── figures/
-│   ├── survival_distribution.png
-│   ├── age_distribution.png
-│   ├── fare_distribution.png
-│   ├── survival_by_gender.png
-│   ├── survival_by_class.png
-│   ├── correlation_heatmap.png
-│   ├── confusion_matrix.png
-│   ├── roc_curve.png
-│   └── feature_importance.png
+├── src/
+│   └── preprocessing.py             # Reusable preprocessing module
 │
 ├── models/
-│   └── titanic_survival_model.joblib
+│   └── titanic_survival_model.joblib   # Final trained pipeline
 │
 ├── reports/
-│   ├── statistical_test_results.csv
-│   ├── pearson_correlation.csv
-│   ├── spearman_correlation.csv
-│   ├── cross_validation_results.csv
-│   ├── model_evaluation_results.csv
-│   ├── confusion_matrix.csv
-│   └── feature_importance.csv
+│   ├── figures/                     # All visualizations (PNG)
+│   │   ├── survival_distribution.png
+│   │   ├── age_distribution.png
+│   │   ├── fare_distribution.png
+│   │   ├── survival_by_gender.png
+│   │   ├── survival_by_class.png
+│   │   ├── correlation_heatmap.png
+│   │   ├── confusion_matrix.png
+│   │   ├── roc_curve.png
+│   │   └── feature_importance.png
+│   ├── *.csv                        # Evaluation & statistical reports
 │
 ├── .gitignore
-├── README.md
-└── requirements.txt
+├── requirements.txt
+└── README.md
 ```
-
-## Installation
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/alirezz2030/Titanic-survival-analysis.git
-cd Titanic-survival-analysis
-```
-
-### 2. Create a Virtual Environment
-
-```bash
-python -m venv .venv
-```
-
-Activate it:
-
-**Windows:**
-
-```bash
-.venv\Scripts\activate
-```
-
-**Linux / macOS:**
-
-```bash
-source .venv/bin/activate
-```
-
-### 3. Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Launch JupyterLab
-
-```bash
-jupyter lab
-```
-
-Run the notebooks in numerical order, from `01` to `05`.
-
-## Saved Model
-
-The final trained Scikit-Learn pipeline is saved at:
-
-```text
-models/titanic_survival_model.joblib
-```
-
-It includes the preprocessing and classification steps required to make predictions on new passenger records.
-
-## Important Notes and Limitations
-
-- Statistical associations do not establish causation.
-- Missing-value handling and preprocessing should be fitted on training data to avoid data leakage.
-- The `alive` column is excluded from model predictors because it directly duplicates the target.
-- The dataset is relatively small and represents a historical passenger population.
-- Model performance on this dataset does not guarantee performance on other populations.
-- The final model results should be interpreted alongside the evaluation metrics and confusion matrix.
-
-## Technologies Used
-
-- Python
-- JupyterLab
-- Pandas
-- NumPy
-- Matplotlib
-- Seaborn
-- SciPy
-- Statsmodels
-- Scikit-Learn
-- Joblib
-- Git and GitHub
-
-## Author
-
-**Alireza**
-
-GitHub: [@alirezz2030](https://github.com/alirezz2030)
 
 ---
 
-*This project was developed as a practical data analysis and machine learning portfolio project.*
+## 🛠️ Installation & Usage
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/alirezz2030/Titanic-survival-analysis.git
+cd Titanic-survival-analysis
+
+# 2. Create and activate a virtual environment
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# Mac/Linux: source .venv/bin/activate
+
+# 3. Install dependencies
+pip install -r requirements.txt
+
+# 4. Launch JupyterLab
+jupyter lab
+
+# Run the notebooks in order: 01 → 05
+```
+
+### Quick prediction with the saved model
+
+```python
+import joblib
+
+model = joblib.load("models/titanic_survival_model.joblib")
+prediction = model.predict(new_passenger_data)[0]   # 0 or 1
+probability = model.predict_proba(new_passenger_data)[0][1]  # survival probability
+```
+
+---
+
+## 🧹 Data Cleaning Summary
+
+| Issue | Action |
+|---|---|
+| `age` missing (19.87%) | Median imputation |
+| `embarked` missing (0.22%) | Most-frequent imputation |
+| `deck` missing (77.22%) | Dropped (too sparse) |
+| Duplicate `alive` column | Dropped (target leakage) |
+| Outliers in `fare` / `parch` | Capped via IQR method |
+
+---
+
+## 🛠️ Technologies Used
+
+Python · JupyterLab · Pandas · NumPy · Matplotlib · Seaborn · SciPy · Statsmodels · Scikit-Learn · Joblib · Git & GitHub
+
+---
+
+## ⚠️ Limitations
+
+- Statistical association ≠ causation.
+- Preprocessing is fit on training data only to prevent data leakage.
+- Small, historical dataset — results may not generalize to other populations.
+- Model performance should be interpreted alongside the confusion matrix and ROC curve.
+
+---
+
+## 👤 Author
+
+**Alireza** — Data Analyst / Machine Learning Enthusiast
+
+GitHub: [@alirezz2030](https://github.com/alirezz2030)  
+LinkedIn: [linkedin.com/in/alireza](https://linkedin.com/in/alireza)
+
+---
+
+*Portfolio project built to demonstrate end-to-end data analysis and machine learning skills.*
