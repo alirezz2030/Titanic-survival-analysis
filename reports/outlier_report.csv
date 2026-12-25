@@ -1,0 +1,5 @@
+Feature,Lower Bound,Upper Bound,Outlier Count,Outlier Percentage
+age,2.5,54.5,66,7.4074074074074066
+fare,-26.724,65.6344,116,13.019079685746352
+sibsp,-1.5,2.5,46,5.16273849607183
+parch,0.0,0.0,213,23.905723905723907

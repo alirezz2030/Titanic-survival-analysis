@@ -1,0 +1,5 @@
+Test,Statistic,P-Value,Significant
+Chi-Square: Gender vs Survival,260.71702016732104,1.1973570627755645e-58,True
+Chi-Square: Class vs Survival,102.88898875696056,4.549251711298793e-23,True
+Mann-Whitney U: Fare,129951.5,4.553477179250237e-22,True
+Welch T-Test: Age,-1.8966053920256696,0.058309159977757444,False

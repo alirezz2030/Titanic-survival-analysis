@@ -1,0 +1,5 @@
+,Lower Bound,Upper Bound,Outlier Count
+age,-6.6875,64.8125,11.0
+fare,-26.724,65.6344,116.0
+sibsp,-1.5,2.5,46.0
+parch,0.0,0.0,213.0
