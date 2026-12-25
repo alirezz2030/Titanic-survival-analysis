@@ -211,6 +211,14 @@ LinkedIn: [www.linkedin.com/in/narimannamjo](https://www.linkedin.com/in/nariman
 
 ---
 
+## 🔗 Share
+
+If you found this project useful, feel free to share it:
+
+- [Share on LinkedIn](https://www.linkedin.com/shareArticle?mini=true&url=https://github.com/alirezz2030/Titanic-survival-analysis&title=Titanic%20Survival%20Analysis&summary=An%20end-to-end%20data%20analysis%20and%20machine%20learning%20project%20exploring%20Titanic%20passenger%20survival%20with%20Python%20and%20Scikit-Learn.&source=https://github.com/alirezz2030)
+
+---
+
 *Portfolio project built to demonstrate end-to-end data analysis and machine learning skills.*
 
 
