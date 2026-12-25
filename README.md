@@ -193,6 +193,20 @@ Python · JupyterLab · Pandas · NumPy · Matplotlib · Seaborn · SciPy · Sta
 
 ---
 
+## ▶️ Live Demo (Colab)
+
+Instantly run any notebook in your browser — no installation required. Colab is often accessible from regions where MyBinder is blocked.
+
+| Notebook | Launch in Colab |
+|---|---|
+| `01_data_understanding.ipynb` | [![Open In Colab](https://colab.research.google.com/assets/embed_button.png)](https://colab.research.google.com/github/alirezz2030/Titanic-survival-analysis/blob/main/notebooks/01_data_understanding.ipynb) |
+| `02_data_cleaning.ipynb` | [![Open In Colab](https://colab.research.google.com/assets/embed_button.png)](https://colab.research.google.com/github/alirezz2030/Titanic-survival-analysis/blob/main/notebooks/02_data_cleaning.ipynb) |
+| `03_exploratory_data_analysis.ipynb` | [![Open In Colab](https://colab.research.google.com/assets/embed_button.png)](https://colab.research.google.com/github/alirezz2030/Titanic-survival-analysis/blob/main/notebooks/03_exploratory_data_analysis.ipynb) |
+| `04_statistical_analysis.ipynb` | [![Open In Colab](https://colab.research.google.com/assets/embed_button.png)](https://colab.research.google.com/github/alirezz2030/Titanic-survival-analysis/blob/main/notebooks/04_statistical_analysis.ipynb) |
+| `05_machine_learning.ipynb` | [![Open In Colab](https://colab.research.google.com/assets/embed_button.png)](https://colab.research.google.com/github/alirezz2030/Titanic-survival-analysis/blob/main/notebooks/05_machine_learning.ipynb) |
+
+---
+
 ## ⚠️ Limitations
 
 - Statistical association ≠ causation.
