@@ -1,0 +1,15 @@
+Feature,Importance
+categorical__sex_male,0.23149031203997064
+categorical__sex_female,0.21597272714785576
+numerical__fare,0.159803028533669
+numerical__age,0.1203462466700371
+categorical__pclass_3,0.07434815212992717
+categorical__pclass_1,0.04802174062888913
+numerical__family_size,0.04339799475073027
+numerical__sibsp,0.02196638231139562
+categorical__embarked_S,0.019239518288302896
+categorical__pclass_2,0.01805415462487818
+numerical__parch,0.016634645257049014
+numerical__is_alone,0.01228315813049257
+categorical__embarked_C,0.011195753980386783
+categorical__embarked_Q,0.007246185506415827

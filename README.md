@@ -11,11 +11,13 @@
 
 ## 🎯 Project Overview
 
-The goal of this project is to investigate passenger characteristics and build machine learning models that predict whether a passenger survived the Titanic disaster. It covers the full data-science workflow: **data understanding → cleaning → EDA → statistical analysis → feature engineering → model training → evaluation → deployment-ready artifact.**
+The goal of this project is to investigate passenger characteristics and build machine learning models that predict whether a passenger survived the Titanic disaster. It covers the full data-science workflow: **data understanding → cleaning → EDA → statistical analysis → feature engineering → model training → evaluation → saved model artifact.**
 
 **Problem type:** Binary Classification  
 **Target variable:** `survived` (0 = did not survive, 1 = survived)  
-**Dataset:** 891 passengers, 15 features (Kaggle Titanic / seaborn)
+**Dataset:** 891 passengers, 15 raw columns (Kaggle Titanic / seaborn version, committed as `data/raw/train.csv`)
+
+All five notebooks are executed and committed **with their outputs**, and every number in this README is copied from the CSV files in `reports/` (or from the executed notebooks).
 
 ---
 
@@ -23,13 +25,13 @@ The goal of this project is to investigate passenger characteristics and build m
 
 | Insight | Finding |
 |---|---|
-| **Overall survival rate** | 38.38% |
+| **Overall survival rate** | 38.38% (95% Wilson CI: 35.25%–41.62%) |
 | **Survival by gender** | Female 74.20% vs Male 18.89% |
 | **Survival by class** | 1st: 62.96% &nbsp;|&nbsp; 2nd: 47.28% &nbsp;|&nbsp; 3rd: 24.24% |
 | **Traveling with family** | With family: 50.56% vs Alone: 30.35% |
-| **Best model** | Tuned Random Forest |
-| **Best ROC AUC (CV)** | 0.87 |
-| **Test accuracy** | 0.82 |
+| **Best model** | Tuned Random Forest (selected on cross-validation ROC AUC) |
+| **Best ROC AUC (5-fold CV)** | 0.880 |
+| **Test accuracy** | 0.804 (ROC AUC 0.837) |
 
 <p align="center">
   <img src="reports/figures/survival_by_class.png" alt="Survival by Class" width="300"/>
@@ -40,90 +42,115 @@ The goal of this project is to investigate passenger characteristics and build m
 
 ## 🧠 Machine Learning Results
 
-Five algorithms were compared using **stratified 5-fold cross-validation**. The final model was evaluated on a held-out test set.
+**Workflow**
 
-### Model comparison (cross-validation)
+- The modeling notebook (`05_machine_learning.ipynb`) reads the **raw** data, and all imputation, one-hot encoding and scaling are fit **inside scikit-learn pipelines on training folds only**.
+- Four base classifiers — Logistic Regression, Decision Tree, Random Forest and an RBF SVM with calibrated probabilities — plus a Dummy baseline were compared with **stratified 5-fold cross-validation** on the 712-row training split.
+- The Random Forest was tuned with `GridSearchCV` (108 hyperparameter combinations, objective = ROC AUC) and added to the comparison as a fifth model.
+- The final model was chosen by **mean cross-validation ROC AUC** and evaluated once on the held-out, stratified 20% test set (179 passengers).
+
+### Model comparison (stratified 5-fold cross-validation, training split only)
 
 | Model | Accuracy | Precision | Recall | F1 Score | ROC AUC |
 |---|---:|---:|---:|---:|---:|
-| SVM | 0.82 | 0.80 | 0.71 | 0.75 | 0.84 |
-| Random Forest | 0.81 | 0.80 | 0.69 | 0.74 | **0.87** |
-| Logistic Regression | 0.80 | 0.76 | 0.70 | 0.72 | 0.86 |
-| Decision Tree | 0.81 | 0.82 | 0.65 | 0.72 | 0.84 |
+| **Tuned Random Forest** | 0.813 | 0.818 | 0.663 | 0.731 | **0.880** |
+| Random Forest | 0.810 | 0.799 | 0.688 | 0.737 | 0.873 |
+| Logistic Regression | 0.796 | 0.756 | 0.696 | 0.723 | 0.856 |
+| SVM (calibrated RBF) | 0.822 | 0.802 | 0.714 | 0.755 | 0.843 |
+| Decision Tree | 0.809 | 0.818 | 0.648 | 0.722 | 0.842 |
+| Dummy Baseline (most frequent) | 0.617 | 0.000 | 0.000 | 0.000 | 0.500 |
 
-**Best model:** Tuned Random Forest (selected on ROC AUC)
+Full table with accuracy standard deviations: `reports/cross_validation_results.csv`.
 
-### Final model — test set performance
+**Best model:** Tuned Random Forest (`n_estimators=300`, `max_depth=None`, `min_samples_split=10`, `min_samples_leaf=4`), selected on mean cross-validation ROC AUC.
+
+### Final model — held-out test set performance
 
 | Metric | Score |
 |---|---:|
-| Accuracy | 0.82 |
-| Precision | 0.82 |
-| Recall | 0.67 |
-| F1 Score | 0.74 |
-| ROC AUC | 0.83 |
+| Accuracy | 0.804 |
+| Precision | 0.827 |
+| Recall | 0.623 |
+| F1 Score | 0.711 |
+| ROC AUC | 0.837 |
 
-### Confusion matrix
+### Confusion matrix (test set, n = 179)
 
 | | Predicted: Not Survived | Predicted: Survived |
 |---|---:|---:|
-| **Actual: Not Survived** | 100 | 10 |
-| **Actual: Survived** | 23 | 46 |
+| **Actual: Not Survived** | 101 | 9 |
+| **Actual: Survived** | 26 | 43 |
 
 <p align="center">
   <img src="reports/figures/confusion_matrix.png" alt="Confusion Matrix" width="300"/>
   <img src="reports/figures/roc_curve.png" alt="ROC Curve" width="300"/>
 </p>
 
-### Feature importance
+### Feature importance (impurity-based, from the tuned Random Forest)
+
+| Rank | Feature | Importance |
+|---:|---|---:|
+| 1 | `sex_male` | 0.231 |
+| 2 | `sex_female` | 0.216 |
+| 3 | `fare` | 0.160 |
+| 4 | `age` | 0.120 |
+| 5 | `pclass_3` | 0.074 |
+| 6 | `pclass_1` | 0.048 |
+| 7 | `family_size` | 0.043 |
+
+`sex` (both dummy columns combined), `fare`, `age` and passenger class dominate the model's splits. Full list: `reports/feature_importance.csv`.
 
 <p align="center">
   <img src="reports/figures/feature_importance.png" alt="Feature Importance" width="400"/>
 </p>
 
+**Single-passenger example (from the notebook):** a 3rd-class male, age 25, traveling alone, fare £7.25, embarked at S → predicted **not survived**, survival probability **7.09%**.
+
 ---
 
 ## 📈 Statistical Analysis
 
-Hypothesis tests confirmed strong relationships between passenger characteristics and survival:
+Hypothesis tests (`04_statistical_analysis.ipynb`) confirm strong associations with survival:
 
-| Test | Statistic | P-Value | Significant |
+| Test | Statistic | P-Value | Significant (α = 0.05) |
 |---|---:|---:|:---:|
 | Chi-Square: Gender vs Survival | 260.72 | < 0.001 | ✅ |
 | Chi-Square: Class vs Survival | 102.89 | < 0.001 | ✅ |
-| Mann-Whitney U: Fare | 129,951.5 | < 0.001 | ✅ |
-| Welch T-Test: Age | -1.90 | 0.058 | ❌ |
+| Mann-Whitney U: Fare (survivors vs non-survivors) | 129,951.5 | < 0.001 | ✅ |
+| Welch T-Test: Age (survivors vs non-survivors) | -1.90 | 0.058 | ❌ |
 
-**Interpretation:** Gender, passenger class, and fare are strongly associated with survival. Age alone is not a statistically significant predictor in this sample.
+**Effect sizes:** Cramér's V (gender vs survival) = 0.541 (strong); Cohen's d (age) = -0.134 (negligible).
+
+**Interpretation:** Gender, passenger class, and fare are strongly associated with survival. Age alone is not a statistically significant predictor in this sample (p = 0.058). P-values are unadjusted for multiple comparisons; see Limitations.
 
 ---
 
 ## 🗂️ Project Structure
 
 ```
-titanic-survival-analysis/
+Titanic-survival-analysis/
 │
 ├── data/
 │   ├── raw/
-│   │   └── titanic.csv              # Original dataset (891 records)
+│   │   └── train.csv                    # Original dataset (891 × 15, unmodified)
 │   └── processed/
-│       └── titanic_cleaned.csv      # Cleaned, model-ready dataset
+│       └── titanic_cleaned.csv          # EDA/statistics-ready dataset (891 × 12, imputed)
 │
 ├── notebooks/
-│   ├── 01_data_understanding.ipynb
-│   ├── 02_data_cleaning.ipynb
+│   ├── 01_data_understanding.ipynb      # Load, inspect, profile the raw data
+│   ├── 02_data_cleaning.ipynb           # Drop leakage/sparse columns, impute, export
 │   ├── 03_exploratory_data_analysis.ipynb
-│   ├── 04_statistical_analysis.ipynb
-│   └── 05_machine_learning.ipynb
+│   ├── 04_statistical_analysis.ipynb    # CI, bootstrap, hypothesis tests, effect sizes
+│   └── 05_machine_learning.ipynb        # Pipelines, CV, tuning, test evaluation, saved model
 │
 ├── src/
-│   └── preprocessing.py             # Reusable preprocessing module
+│   └── preprocessing.py                 # Reusable preprocessing helpers (optional module)
 │
 ├── models/
-│   └── titanic_survival_model.joblib   # Final trained pipeline
+│   └── titanic_survival_model.joblib    # Final fitted pipeline (preprocessing + tuned RF)
 │
 ├── reports/
-│   ├── figures/                     # All visualizations (PNG)
+│   ├── figures/
 │   │   ├── survival_distribution.png
 │   │   ├── age_distribution.png
 │   │   ├── fare_distribution.png
@@ -133,8 +160,26 @@ titanic-survival-analysis/
 │   │   ├── confusion_matrix.png
 │   │   ├── roc_curve.png
 │   │   └── feature_importance.png
-│   ├── *.csv                        # Evaluation & statistical reports
+│   ├── cross_validation_results.csv     # CV metrics for all models + baseline
+│   ├── model_evaluation_results.csv     # Final test-set metrics
+│   ├── confusion_matrix.csv
+│   ├── feature_importance.csv
+│   ├── statistical_test_results.csv
+│   ├── pearson_correlation.csv
+│   ├── spearman_correlation.csv
+│   ├── correlation_matrix.csv
+│   ├── survival_by_gender.csv
+│   ├── survival_by_class.csv
+│   ├── survival_by_age_group.csv
+│   ├── survival_by_family_status.csv
+│   ├── eda_key_insights.csv
+│   ├── data_quality_report.csv
+│   ├── missing_values_after_cleaning.csv
+│   ├── outlier_analysis.csv
+│   └── outlier_report.csv
 │
+├── report.html                          # Styled final report (source for the PDF)
+├── Titanic_Survival_Analysis_Final_Report.pdf
 ├── .gitignore
 ├── requirements.txt
 └── README.md
@@ -159,19 +204,38 @@ pip install -r requirements.txt
 
 # 4. Launch JupyterLab
 jupyter lab
-
-# Run the notebooks in order: 01 → 05
 ```
+
+Run the notebooks in order from the `notebooks/` folder: **01 → 02 → 03 → 04 → 05**.
+
+- `01`→`04` read `../data/raw/train.csv` and `../data/processed/titanic_cleaned.csv`; `02` regenerates the cleaned CSV, and `03`–`05` regenerate the reports and figures in `../reports/`.
+- `05` reads the raw data directly and takes about a minute (the 108-candidate GridSearchCV dominates the runtime).
+- The executed notebooks are committed with outputs, so the results are visible without re-running anything.
 
 ### Quick prediction with the saved model
 
+The saved artifact is a full scikit-learn `Pipeline` (preprocessing + tuned Random Forest), so it accepts raw feature values:
+
 ```python
 import joblib
+import pandas as pd
 
 model = joblib.load("models/titanic_survival_model.joblib")
-prediction = model.predict(new_passenger_data)[0]   # 0 or 1
-probability = model.predict_proba(new_passenger_data)[0][1]  # survival probability
+
+new_passenger_data = pd.DataFrame([
+    {
+        "pclass": 3, "sex": "male", "age": 25, "sibsp": 0, "parch": 0,
+        "fare": 7.25, "embarked": "S", "family_size": 1, "is_alone": 1
+    }
+])
+
+prediction = model.predict(new_passenger_data)[0]             # 0 = not survived, 1 = survived
+probability = model.predict_proba(new_passenger_data)[0][1]   # survival probability
+
+print(prediction, round(probability, 4))                      # 0 0.0709
 ```
+
+`family_size` must equal `sibsp + parch + 1`, and `is_alone` must be `1` when `family_size == 1` (otherwise `0`), because those two engineered features are expected by the pipeline.
 
 ---
 
@@ -179,17 +243,32 @@ probability = model.predict_proba(new_passenger_data)[0][1]  # survival probabil
 
 | Issue | Action |
 |---|---|
-| `age` missing (19.87%) | Median imputation |
-| `embarked` missing (0.22%) | Most-frequent imputation |
-| `deck` missing (77.22%) | Dropped (too sparse) |
-| Duplicate `alive` column | Dropped (target leakage) |
-| Outliers in `fare` / `parch` | Capped via IQR method |
+| `age` missing (177 values, 19.87%) | Median imputation (median = 28) in the cleaned EDA file; in the ML notebook the median is fit inside each training fold |
+| `embarked` missing (2 values, 0.22%) | Most-frequent imputation (`S`) in the cleaned EDA file; in-fold imputation in the ML notebook |
+| `deck` missing (688 values, 77.22%) | Dropped (too sparse to impute reliably) |
+| `alive` column | Dropped (text copy of the target → target leakage) |
+| `embark_town` column | Dropped (redundant text version of `embarked`; also had 2 missing values) |
+| Duplicate rows | 107 in the raw file, 116 in the cleaned file after imputation — reported, **not removed**: there is no passenger identifier and different passengers can share identical attributes |
+| Outliers in `fare` (116), `parch` (213), `sibsp` (46), `age` (66) by 1.5×IQR | Flagged and reported, **not removed or capped**: they are valid passengers (e.g. first-class fares) and carry signal |
+
+After cleaning, `data/processed/titanic_cleaned.csv` has **12 columns and 0 missing values**: `survived, pclass, sex, age, sibsp, parch, fare, embarked, class, who, adult_male, alone`. The descriptive columns `class`, `who`, `adult_male` and `alone` are kept for EDA and dropped by the modeling notebook.
+
+---
+
+## ⚠️ Limitations
+
+- Statistical association ≠ causation; the dataset is a small historical sample (891 passengers).
+- The held-out test set has only 179 passengers, so test metrics have wide uncertainty; a single split was used, not repeated nested CV.
+- The Tuned Random Forest's cross-validation ROC AUC (0.880) is mildly optimistic: its hyperparameters were chosen on the same 5 folds. The held-out test score (ROC AUC 0.837) is the unbiased estimate.
+- `04_statistical_analysis.ipynb` runs four hypothesis tests plus correlations without a multiple-comparison correction; the age test also uses imputed ages, which slightly shrinks variance.
+- `titanic_cleaned.csv` contains EDA-ready imputations and is not used for model fitting or evaluation.
+- Model performance should be read alongside the confusion matrix and ROC curve, not as a claim about other passenger populations.
 
 ---
 
 ## 🛠️ Technologies Used
 
-Python · JupyterLab · Pandas · NumPy · Matplotlib · Seaborn · SciPy · Statsmodels · Scikit-Learn · Joblib · Git & GitHub
+Python · JupyterLab / nbclient · Pandas · NumPy · Matplotlib · Seaborn · SciPy · Statsmodels · Scikit-Learn · Joblib · Git & GitHub
 
 ---
 
@@ -204,15 +283,6 @@ Instantly run any notebook in your browser — no installation required. Colab i
 | `03_exploratory_data_analysis.ipynb` | [![Open In Colab](https://colab.research.google.com/assets/embed_button.png)](https://colab.research.google.com/github/alirezz2030/Titanic-survival-analysis/blob/main/notebooks/03_exploratory_data_analysis.ipynb) |
 | `04_statistical_analysis.ipynb` | [![Open In Colab](https://colab.research.google.com/assets/embed_button.png)](https://colab.research.google.com/github/alirezz2030/Titanic-survival-analysis/blob/main/notebooks/04_statistical_analysis.ipynb) |
 | `05_machine_learning.ipynb` | [![Open In Colab](https://colab.research.google.com/assets/embed_button.png)](https://colab.research.google.com/github/alirezz2030/Titanic-survival-analysis/blob/main/notebooks/05_machine_learning.ipynb) |
-
----
-
-## ⚠️ Limitations
-
-- Statistical association ≠ causation.
-- Preprocessing is fit on training data only to prevent data leakage.
-- Small, historical dataset — results may not generalize to other populations.
-- Model performance should be interpreted alongside the confusion matrix and ROC curve.
 
 ---
 
@@ -234,5 +304,3 @@ If you found this project useful, feel free to share it:
 ---
 
 *Portfolio project built to demonstrate end-to-end data analysis and machine learning skills.*
-
-

@@ -1,6 +1,4 @@
 ,Missing Count,Missing Percentage
-deck,688,77.21661054994388
-embark_town,2,0.22446689113355783
 survived,0,0.0
 pclass,0,0.0
 sex,0,0.0
@@ -12,5 +10,4 @@ embarked,0,0.0
 class,0,0.0
 who,0,0.0
 adult_male,0,0.0
-alive,0,0.0
 alone,0,0.0

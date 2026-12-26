@@ -160,7 +160,7 @@
     <span class="chip">Author: Alireza</span>
     <span class="chip">Problem: Binary Classification</span>
     <span class="chip">Best Model: Tuned Random Forest</span>
-    <span class="chip">Test Accuracy: 82%</span>
+    <span class="chip">Test Accuracy: 80%</span>
   </div>
 </div>
 
@@ -171,12 +171,12 @@
   <div class="kpi-grid">
     <div class="kpi"><span class="val">891</span><span class="lbl">Passengers</span></div>
     <div class="kpi"><span class="val">38.38%</span><span class="lbl">Overall Survival</span></div>
-    <div class="kpi"><span class="val">Random Forest</span><span class="lbl">Best Model</span></div>
-    <div class="kpi"><span class="val">0.87</span><span class="lbl">Best ROC AUC (CV)</span></div>
+    <div class="kpi"><span class="val" style="font-size:19px;">Tuned Random Forest</span><span class="lbl">Best Model</span></div>
+    <div class="kpi"><span class="val">0.88</span><span class="lbl">Best ROC AUC (CV)</span></div>
   </div>
   <p><strong>Problem type:</strong> Binary Classification</p>
   <p><strong>Target variable:</strong> <code>survived</code> (0 = did not survive, 1 = survived)</p>
-  <p><strong>Dataset:</strong> Titanic passenger dataset (891 records, 15 features)</p>
+  <p><strong>Dataset:</strong> Titanic passenger dataset (891 records, 15 raw columns; 12 after cleaning)</p>
 </div>
 
 <!-- ================= KEY FINDINGS ================= -->
@@ -184,12 +184,12 @@
   <h2>2. Key Findings</h2>
   <table>
     <tr><th>Insight</th><th>Finding</th></tr>
-    <tr><td>Overall survival rate</td><td>38.38%</td></tr>
+    <tr><td>Overall survival rate</td><td>38.38% (95% Wilson CI: 35.25%–41.62%)</td></tr>
     <tr><td>Survival by gender</td><td>Female 74.20% vs Male 18.89%</td></tr>
     <tr><td>Survival by class</td><td>1st: 62.96% &nbsp;|&nbsp; 2nd: 47.28% &nbsp;|&nbsp; 3rd: 24.24%</td></tr>
     <tr><td>Traveling with family</td><td>With family: 50.56% vs Alone: 30.35%</td></tr>
     <tr><td>Best model</td><td>Tuned Random Forest</td></tr>
-    <tr><td>Test accuracy</td><td>0.82</td></tr>
+    <tr><td>Test accuracy</td><td>0.80 (ROC AUC 0.84)</td></tr>
   </table>
 </div>
 
@@ -221,23 +221,26 @@
 <!-- ================= ML RESULTS ================= -->
 <div class="section">
   <h2>4. Machine Learning Results</h2>
-  <p>Five classifiers were compared using stratified 5-fold cross-validation. The Tuned Random Forest was selected as the best model based on ROC AUC.</p>
+  <p>Four base classifiers (Logistic Regression, Decision Tree, Random Forest, calibrated RBF SVM) and a Dummy baseline were compared using stratified 5-fold cross-validation. A Random Forest was tuned with GridSearchCV on ROC AUC and added to the comparison. The Tuned Random Forest was selected by mean cross-validation ROC AUC and evaluated once on the held-out test set.</p>
   <table>
     <tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1 Score</th><th>ROC AUC</th></tr>
-    <tr><td>SVM</td><td>0.82</td><td>0.80</td><td>0.71</td><td>0.75</td><td>0.84</td></tr>
-    <tr><td>Random Forest</td><td>0.81</td><td>0.80</td><td>0.69</td><td>0.74</td><td><strong>0.87</strong></td></tr>
+    <tr><td>Tuned Random Forest</td><td>0.81</td><td>0.82</td><td>0.66</td><td>0.73</td><td><strong>0.88</strong></td></tr>
+    <tr><td>Random Forest</td><td>0.81</td><td>0.80</td><td>0.69</td><td>0.74</td><td>0.87</td></tr>
     <tr><td>Logistic Regression</td><td>0.80</td><td>0.76</td><td>0.70</td><td>0.72</td><td>0.86</td></tr>
+    <tr><td>SVM (calibrated RBF)</td><td>0.82</td><td>0.80</td><td>0.71</td><td>0.75</td><td>0.84</td></tr>
     <tr><td>Decision Tree</td><td>0.81</td><td>0.82</td><td>0.65</td><td>0.72</td><td>0.84</td></tr>
+    <tr><td>Dummy Baseline</td><td>0.62</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.50</td></tr>
   </table>
-  <h3>Final model — test set performance</h3>
+  <h3>Final model — test set performance (n = 179)</h3>
   <table>
     <tr><th>Metric</th><th>Score</th></tr>
-    <tr><td>Accuracy</td><td>0.82</td></tr>
-    <tr><td>Precision</td><td>0.82</td></tr>
-    <tr><td>Recall</td><td>0.67</td></tr>
-    <tr><td>F1 Score</td><td>0.74</td></tr>
-    <tr><td>ROC AUC</td><td>0.83</td></tr>
+    <tr><td>Accuracy</td><td>0.80</td></tr>
+    <tr><td>Precision</td><td>0.83</td></tr>
+    <tr><td>Recall</td><td>0.62</td></tr>
+    <tr><td>F1 Score</td><td>0.71</td></tr>
+    <tr><td>ROC AUC</td><td>0.84</td></tr>
   </table>
+  <p>Confusion matrix: 101 true negatives, 9 false positives, 26 false negatives, 43 true positives.</p>
   <div class="two-col">
     <div class="fig">
       <img src="reports/figures/confusion_matrix.png" alt="Confusion Matrix">
@@ -252,6 +255,7 @@
     <img src="reports/figures/feature_importance.png" alt="Feature Importance">
     <div class="fig-cap">Top features driving survival prediction</div>
   </div>
+  <div class="note"><strong>Limitations:</strong> Association does not imply causation. The tuned model's cross-validation score is mildly optimistic because its hyperparameters were chosen on the same folds; the held-out test set (179 passengers) is the unbiased estimate. The ML notebook reads the raw data and fits all imputation, encoding, and scaling inside pipelines on training folds only.</div>
 </div>
 
 <!-- ================= STATISTICAL ANALYSIS ================= -->
@@ -265,7 +269,7 @@
     <tr><td>Mann-Whitney U: Fare</td><td>129,951.5</td><td>&lt; 0.001</td><td><span class="badge-yes">Yes</span></td></tr>
     <tr><td>Welch T-Test: Age</td><td>-1.90</td><td>0.058</td><td><span class="badge-no">No</span></td></tr>
   </table>
-  <div class="note"><strong>Interpretation:</strong> Gender, passenger class, and fare are strongly associated with survival. Age alone is not a statistically significant predictor in this sample (p = 0.058).</div>
+  <div class="note"><strong>Interpretation:</strong> Gender, passenger class, and fare are strongly associated with survival. Age alone is not a statistically significant predictor in this sample (p = 0.058). Effect sizes: Cramér's V (gender) = 0.541 (strong); Cohen's d (age) = -0.134 (negligible). P-values are unadjusted for multiple comparisons.</div>
 </div>
 
 <!-- ================= DATA CLEANING ================= -->
@@ -273,11 +277,13 @@
   <h2>6. Data Cleaning Summary</h2>
   <table>
     <tr><th>Issue</th><th>Action Taken</th></tr>
-    <tr><td><code>age</code> missing (19.87%)</td><td>Median imputation</td></tr>
+    <tr><td><code>age</code> missing (19.87%)</td><td>Median imputation in the EDA file; fit in-fold in the ML pipeline</td></tr>
     <tr><td><code>embarked</code> missing (0.22%)</td><td>Most-frequent imputation</td></tr>
     <tr><td><code>deck</code> missing (77.22%)</td><td>Dropped (too sparse)</td></tr>
     <tr><td><code>alive</code> column</td><td>Dropped (target leakage)</td></tr>
-    <tr><td>Outliers in <code>fare</code>/<code>parch</code></td><td>Capped via IQR method</td></tr>
+    <tr><td><code>embark_town</code> column</td><td>Dropped (redundant with <code>embarked</code>; 2 missing)</td></tr>
+    <tr><td>Duplicate rows</td><td>Reported, not removed (107 raw / 116 cleaned; no passenger identifier)</td></tr>
+    <tr><td>Outliers in <code>fare</code> / <code>parch</code> (IQR)</td><td>Flagged and retained (not capped; valid extreme passengers)</td></tr>
   </table>
 </div>
 
