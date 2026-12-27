@@ -303,4 +303,10 @@ If you found this project useful, feel free to share it:
 
 ---
 
+## 📄 License
+
+MIT License — see [`LICENSE`](LICENSE).
+
+---
+
 *Portfolio project built to demonstrate end-to-end data analysis and machine learning skills.*
