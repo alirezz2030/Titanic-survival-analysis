@@ -160,7 +160,7 @@
     <span class="chip">Author: Alireza</span>
     <span class="chip">Problem: Binary Classification</span>
     <span class="chip">Best Model: Tuned Random Forest</span>
-    <span class="chip">Test Accuracy: 80%</span>
+    <span class="chip">Test Accuracy: 80.4%</span>
   </div>
 </div>
 
@@ -187,9 +187,11 @@
     <tr><td>Overall survival rate</td><td>38.38% (95% Wilson CI: 35.25%–41.62%)</td></tr>
     <tr><td>Survival by gender</td><td>Female 74.20% vs Male 18.89%</td></tr>
     <tr><td>Survival by class</td><td>1st: 62.96% &nbsp;|&nbsp; 2nd: 47.28% &nbsp;|&nbsp; 3rd: 24.24%</td></tr>
+    <tr><td>Survival by age group</td><td>Child (&lt;16): 59.04% vs Adult: 36.26% (chi-square p &lt; 0.001)</td></tr>
     <tr><td>Traveling with family</td><td>With family: 50.56% vs Alone: 30.35%</td></tr>
     <tr><td>Best model</td><td>Tuned Random Forest</td></tr>
     <tr><td>Test accuracy</td><td>0.80 (ROC AUC 0.84)</td></tr>
+    <tr><td>Simple-rule baseline</td><td>"Women survive, men don't": 0.777 test accuracy (139/179); model beats it by 2.8 pp (5 passengers)</td></tr>
   </table>
 </div>
 
@@ -198,21 +200,21 @@
   <h2>3. Exploratory Data Analysis</h2>
   <div class="two-col">
     <div class="fig">
-      <img src="reports/figures/survival_distribution.png" alt="Survival Distribution">
+      <img src="figures/survival_distribution.png" alt="Survival Distribution">
       <div class="fig-cap">Overall survival distribution</div>
     </div>
     <div class="fig">
-      <img src="reports/figures/survival_by_gender.png" alt="Survival by Gender">
+      <img src="figures/survival_by_gender.png" alt="Survival by Gender">
       <div class="fig-cap">Survival rate by gender</div>
     </div>
   </div>
   <div class="two-col">
     <div class="fig">
-      <img src="reports/figures/survival_by_class.png" alt="Survival by Class">
+      <img src="figures/survival_by_class.png" alt="Survival by Class">
       <div class="fig-cap">Survival rate by passenger class</div>
     </div>
     <div class="fig">
-      <img src="reports/figures/correlation_heatmap.png" alt="Correlation Heatmap">
+      <img src="figures/correlation_heatmap.png" alt="Correlation Heatmap">
       <div class="fig-cap">Feature correlation matrix</div>
     </div>
   </div>
@@ -221,7 +223,7 @@
 <!-- ================= ML RESULTS ================= -->
 <div class="section">
   <h2>4. Machine Learning Results</h2>
-  <p>Four base classifiers (Logistic Regression, Decision Tree, Random Forest, calibrated RBF SVM) and a Dummy baseline were compared using stratified 5-fold cross-validation. A Random Forest was tuned with GridSearchCV on ROC AUC and added to the comparison. The Tuned Random Forest was selected by mean cross-validation ROC AUC and evaluated once on the held-out test set.</p>
+  <p>Four base classifiers (Logistic Regression, Decision Tree, Random Forest, calibrated RBF SVM) and a Dummy baseline were compared using stratified 5-fold cross-validation. A Random Forest was tuned with GridSearchCV on ROC AUC and added to the comparison. The Tuned Random Forest was selected by mean cross-validation ROC AUC and evaluated once on the held-out test set. A no-training simple rule ("women survive, men don't") was evaluated on the same held-out test set as a baseline.</p>
   <table>
     <tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1 Score</th><th>ROC AUC</th></tr>
     <tr><td>Tuned Random Forest</td><td>0.81</td><td>0.82</td><td>0.66</td><td>0.73</td><td><strong>0.88</strong></td></tr>
@@ -241,18 +243,27 @@
     <tr><td>ROC AUC</td><td>0.84</td></tr>
   </table>
   <p>Confusion matrix: 101 true negatives, 9 false positives, 26 false negatives, 43 true positives.</p>
+  <div style="page-break-inside: avoid;">
+    <h3>Simple-rule baseline comparison (held-out test set, n = 179)</h3>
+    <table>
+      <tr><th>Rule</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1 Score</th><th>Correct</th></tr>
+      <tr><td>Simple rule: women survive, men don't</td><td>0.777</td><td>0.738</td><td>0.652</td><td>0.692</td><td>139/179</td></tr>
+      <tr><td><strong>Tuned Random Forest</strong></td><td><strong>0.804</strong></td><td>0.827</td><td>0.623</td><td>0.711</td><td>144/179</td></tr>
+    </table>
+    <p>The Tuned Random Forest beats the simple rule by <strong>2.8 percentage points</strong> (5 more passengers correct out of 179). The margin is modest: the simple rule is a strong baseline on this dataset.</p>
+  </div>
   <div class="two-col">
     <div class="fig">
-      <img src="reports/figures/confusion_matrix.png" alt="Confusion Matrix">
+      <img src="figures/confusion_matrix.png" alt="Confusion Matrix">
       <div class="fig-cap">Confusion matrix on test set</div>
     </div>
     <div class="fig">
-      <img src="reports/figures/roc_curve.png" alt="ROC Curve">
+      <img src="figures/roc_curve.png" alt="ROC Curve">
       <div class="fig-cap">ROC curve of best model</div>
     </div>
   </div>
   <div class="fig" style="margin-top:14px;">
-    <img src="reports/figures/feature_importance.png" alt="Feature Importance">
+    <img src="figures/feature_importance.png" alt="Feature Importance">
     <div class="fig-cap">Top features driving survival prediction</div>
   </div>
   <div class="note"><strong>Limitations:</strong> Association does not imply causation. The tuned model's cross-validation score is mildly optimistic because its hyperparameters were chosen on the same folds; the held-out test set (179 passengers) is the unbiased estimate. The ML notebook reads the raw data and fits all imputation, encoding, and scaling inside pipelines on training folds only.</div>
@@ -268,8 +279,9 @@
     <tr><td>Chi-Square: Class vs Survival</td><td>102.89</td><td>&lt; 0.001</td><td><span class="badge-yes">Yes</span></td></tr>
     <tr><td>Mann-Whitney U: Fare</td><td>129,951.5</td><td>&lt; 0.001</td><td><span class="badge-yes">Yes</span></td></tr>
     <tr><td>Welch T-Test: Age</td><td>-1.90</td><td>0.058</td><td><span class="badge-no">No</span></td></tr>
+    <tr><td>Chi-Square: Age Group (Child vs Adult) vs Survival</td><td>15.56</td><td>&lt; 0.001</td><td><span class="badge-yes">Yes</span></td></tr>
   </table>
-  <div class="note"><strong>Interpretation:</strong> Gender, passenger class, and fare are strongly associated with survival. Age alone is not a statistically significant predictor in this sample (p = 0.058). Effect sizes: Cramér's V (gender) = 0.541 (strong); Cohen's d (age) = -0.134 (negligible). P-values are unadjusted for multiple comparisons.</div>
+  <div class="note"><strong>Interpretation:</strong> Gender, passenger class, fare, and age group are strongly associated with survival. No clear difference in mean age (p = 0.058), but age matters through children and its interaction with sex. Children under 16 survived at 59.0% vs 36.3% for adults (chi-square = 15.56, p &lt; 0.001), and at 59.0% vs 16.4% for men. Effect sizes: Cramér's V (gender) = 0.541 (strong); Cohen's d (age) = -0.134 (negligible). P-values are unadjusted for multiple comparisons.</div>
 </div>
 
 <!-- ================= DATA CLEANING ================= -->
@@ -282,7 +294,7 @@
     <tr><td><code>deck</code> missing (77.22%)</td><td>Dropped (too sparse)</td></tr>
     <tr><td><code>alive</code> column</td><td>Dropped (target leakage)</td></tr>
     <tr><td><code>embark_town</code> column</td><td>Dropped (redundant with <code>embarked</code>; 2 missing)</td></tr>
-    <tr><td>Duplicate rows</td><td>Reported, not removed (107 raw / 116 cleaned; no passenger identifier)</td></tr>
+    <tr><td>Duplicate rows</td><td>The cleaned file has 116 duplicate rows (107 in the raw file before imputation); kept because there is no passenger ID, and different passengers can share identical attributes</td></tr>
     <tr><td>Outliers in <code>fare</code> / <code>parch</code> (IQR)</td><td>Flagged and retained (not capped; valid extreme passengers)</td></tr>
   </table>
 </div>

@@ -28,10 +28,12 @@ All five notebooks are executed and committed **with their outputs**, and every 
 | **Overall survival rate** | 38.38% (95% Wilson CI: 35.25%–41.62%) |
 | **Survival by gender** | Female 74.20% vs Male 18.89% |
 | **Survival by class** | 1st: 62.96% &nbsp;|&nbsp; 2nd: 47.28% &nbsp;|&nbsp; 3rd: 24.24% |
+| **Survival by age group** | Child (<16): 59.04% vs Adult: 36.26% (chi-square p < 0.001) |
 | **Traveling with family** | With family: 50.56% vs Alone: 30.35% |
 | **Best model** | Tuned Random Forest (selected on cross-validation ROC AUC) |
 | **Best ROC AUC (5-fold CV)** | 0.880 |
 | **Test accuracy** | 0.804 (ROC AUC 0.837) |
+| **Simple-rule baseline** | "Women survive, men don't": 0.777 test accuracy (139/179); the model beats it by 2.8 pp (5 passengers) |
 
 <p align="center">
   <img src="reports/figures/survival_by_class.png" alt="Survival by Class" width="300"/>
@@ -48,6 +50,7 @@ All five notebooks are executed and committed **with their outputs**, and every 
 - Four base classifiers — Logistic Regression, Decision Tree, Random Forest and an RBF SVM with calibrated probabilities — plus a Dummy baseline were compared with **stratified 5-fold cross-validation** on the 712-row training split.
 - The Random Forest was tuned with `GridSearchCV` (108 hyperparameter combinations, objective = ROC AUC) and added to the comparison as a fifth model.
 - The final model was chosen by **mean cross-validation ROC AUC** and evaluated once on the held-out, stratified 20% test set (179 passengers).
+- A no-training simple rule — **"women survive, men don't"** — was evaluated on the same held-out test set as a baseline.
 
 ### Model comparison (stratified 5-fold cross-validation, training split only)
 
@@ -73,6 +76,15 @@ Full table with accuracy standard deviations: `reports/cross_validation_results.
 | Recall | 0.623 |
 | F1 Score | 0.711 |
 | ROC AUC | 0.837 |
+
+### Simple-rule baseline — held-out test set (n = 179)
+
+| Rule | Accuracy | Precision | Recall | F1 Score | Correct |
+|---|---:|---:|---:|---:|---:|
+| Simple rule: women survive, men don't | 0.777 | 0.738 | 0.652 | 0.692 | 139/179 |
+| **Tuned Random Forest** | **0.804** | 0.827 | 0.623 | 0.711 | 144/179 |
+
+The Tuned Random Forest beats the simple rule by **2.8 percentage points** (5 more passengers correct out of 179). The margin is modest — the simple rule is a strong baseline on this dataset. Full baseline values: `reports/simple_rule_baseline.csv`.
 
 ### Confusion matrix (test set, n = 179)
 
@@ -118,10 +130,11 @@ Hypothesis tests (`04_statistical_analysis.ipynb`) confirm strong associations w
 | Chi-Square: Class vs Survival | 102.89 | < 0.001 | ✅ |
 | Mann-Whitney U: Fare (survivors vs non-survivors) | 129,951.5 | < 0.001 | ✅ |
 | Welch T-Test: Age (survivors vs non-survivors) | -1.90 | 0.058 | ❌ |
+| Chi-Square: Age Group (Child vs Adult) vs Survival | 15.56 | < 0.001 | ✅ |
 
 **Effect sizes:** Cramér's V (gender vs survival) = 0.541 (strong); Cohen's d (age) = -0.134 (negligible).
 
-**Interpretation:** Gender, passenger class, and fare are strongly associated with survival. Age alone is not a statistically significant predictor in this sample (p = 0.058). P-values are unadjusted for multiple comparisons; see Limitations.
+**Interpretation:** Gender, passenger class, fare, and age group are strongly associated with survival. No clear difference in mean age (p = 0.058), but age matters through children and its interaction with sex. Children under 16 survived at 59.0% vs 36.3% for adults (chi-square = 15.56, p < 0.001), and at 59.0% vs 16.4% for men. P-values are unadjusted for multiple comparisons; see Limitations.
 
 ---
 
@@ -142,9 +155,6 @@ Titanic-survival-analysis/
 │   ├── 03_exploratory_data_analysis.ipynb
 │   ├── 04_statistical_analysis.ipynb    # CI, bootstrap, hypothesis tests, effect sizes
 │   └── 05_machine_learning.ipynb        # Pipelines, CV, tuning, test evaluation, saved model
-│
-├── src/
-│   └── preprocessing.py                 # Reusable preprocessing helpers (optional module)
 │
 ├── models/
 │   └── titanic_survival_model.joblib    # Final fitted pipeline (preprocessing + tuned RF)
@@ -176,11 +186,13 @@ Titanic-survival-analysis/
 │   ├── data_quality_report.csv
 │   ├── missing_values_after_cleaning.csv
 │   ├── outlier_analysis.csv
-│   └── outlier_report.csv
+│   ├── outlier_report.csv
+│   ├── simple_rule_baseline.csv         # "Women survive, men don't" baseline on the test set
+│   ├── report.html                      # Styled final report (source for the PDF)
+│   └── Titanic_Survival_Analysis_Final_Report.pdf
 │
-├── report.html                          # Styled final report (source for the PDF)
-├── Titanic_Survival_Analysis_Final_Report.pdf
 ├── .gitignore
+├── LICENSE
 ├── requirements.txt
 └── README.md
 ```
@@ -248,7 +260,7 @@ print(prediction, round(probability, 4))                      # 0 0.0709
 | `deck` missing (688 values, 77.22%) | Dropped (too sparse to impute reliably) |
 | `alive` column | Dropped (text copy of the target → target leakage) |
 | `embark_town` column | Dropped (redundant text version of `embarked`; also had 2 missing values) |
-| Duplicate rows | 107 in the raw file, 116 in the cleaned file after imputation — reported, **not removed**: there is no passenger identifier and different passengers can share identical attributes |
+| Duplicate rows | The cleaned file has 116 duplicate rows (107 in the raw file before imputation); kept because there is no passenger ID, and different passengers can share identical attributes |
 | Outliers in `fare` (116), `parch` (213), `sibsp` (46), `age` (66) by 1.5×IQR | Flagged and reported, **not removed or capped**: they are valid passengers (e.g. first-class fares) and carry signal |
 
 After cleaning, `data/processed/titanic_cleaned.csv` has **12 columns and 0 missing values**: `survived, pclass, sex, age, sibsp, parch, fare, embarked, class, who, adult_male, alone`. The descriptive columns `class`, `who`, `adult_male` and `alone` are kept for EDA and dropped by the modeling notebook.
@@ -260,7 +272,7 @@ After cleaning, `data/processed/titanic_cleaned.csv` has **12 columns and 0 miss
 - Statistical association ≠ causation; the dataset is a small historical sample (891 passengers).
 - The held-out test set has only 179 passengers, so test metrics have wide uncertainty; a single split was used, not repeated nested CV.
 - The Tuned Random Forest's cross-validation ROC AUC (0.880) is mildly optimistic: its hyperparameters were chosen on the same 5 folds. The held-out test score (ROC AUC 0.837) is the unbiased estimate.
-- `04_statistical_analysis.ipynb` runs four hypothesis tests plus correlations without a multiple-comparison correction; the age test also uses imputed ages, which slightly shrinks variance.
+- `04_statistical_analysis.ipynb` runs five hypothesis tests plus correlations without a multiple-comparison correction; the age tests also use imputed ages, which slightly shrinks variance.
 - `titanic_cleaned.csv` contains EDA-ready imputations and is not used for model fitting or evaluation.
 - Model performance should be read alongside the confusion matrix and ROC curve, not as a claim about other passenger populations.
 
