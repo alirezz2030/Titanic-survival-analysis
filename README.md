@@ -28,12 +28,12 @@ All five notebooks are executed and committed **with their outputs**, and every 
 | **Overall survival rate** | 38.38% (95% Wilson CI: 35.25%–41.62%) |
 | **Survival by gender** | Female 74.20% vs Male 18.89% |
 | **Survival by class** | 1st: 62.96% &nbsp;|&nbsp; 2nd: 47.28% &nbsp;|&nbsp; 3rd: 24.24% |
-| **Survival by age group** | Child (<16): 59.04% vs Adult: 36.26% (chi-square p < 0.001) |
+| **Survival by age group** | Child (<16): 59.04% (49/83) vs Adult: 38.19% (241/631) on 714 observed ages (chi-square = 12.36, p < 0.001) |
 | **Traveling with family** | With family: 50.56% vs Alone: 30.35% |
 | **Best model** | Tuned Random Forest (selected on cross-validation ROC AUC) |
 | **Best ROC AUC (5-fold CV)** | 0.880 |
 | **Test accuracy** | 0.804 (ROC AUC 0.837) |
-| **Simple-rule baseline** | "Women survive, men don't": 0.777 test accuracy (139/179); the model beats it by 2.8 pp (5 passengers) |
+| **Simple-rule baseline** | "Women survive, men don't": 0.777 test accuracy (139/179); the model is correct on only 5 more passengers (144/179, +2.8 pp) — no meaningful improvement |
 
 <p align="center">
   <img src="reports/figures/survival_by_class.png" alt="Survival by Class" width="300"/>
@@ -84,7 +84,7 @@ Full table with accuracy standard deviations: `reports/cross_validation_results.
 | Simple rule: women survive, men don't | 0.777 | 0.738 | 0.652 | 0.692 | 139/179 |
 | **Tuned Random Forest** | **0.804** | 0.827 | 0.623 | 0.711 | 144/179 |
 
-The Tuned Random Forest beats the simple rule by **2.8 percentage points** (5 more passengers correct out of 179). The margin is modest — the simple rule is a strong baseline on this dataset. Full baseline values: `reports/simple_rule_baseline.csv`.
+The Tuned Random Forest is correct on only **5 more passengers** than the simple rule (144 vs 139 out of 179, +2.8 percentage points). This is **no meaningful improvement**: the no-training rule performs essentially as well on this test set, so the model's extra complexity is not justified by this single split. Full baseline values: `reports/simple_rule_baseline.csv`.
 
 ### Confusion matrix (test set, n = 179)
 
@@ -122,19 +122,21 @@ The Tuned Random Forest beats the simple rule by **2.8 percentage points** (5 mo
 
 ## 📈 Statistical Analysis
 
-Hypothesis tests (`04_statistical_analysis.ipynb`) confirm strong associations with survival:
+Hypothesis tests (`04_statistical_analysis.ipynb`) show statistically significant associations with survival (p < 0.05):
 
 | Test | Statistic | P-Value | Significant (α = 0.05) |
 |---|---:|---:|:---:|
 | Chi-Square: Gender vs Survival | 260.72 | < 0.001 | ✅ |
 | Chi-Square: Class vs Survival | 102.89 | < 0.001 | ✅ |
 | Mann-Whitney U: Fare (survivors vs non-survivors) | 129,951.5 | < 0.001 | ✅ |
-| Welch T-Test: Age (survivors vs non-survivors) | -1.90 | 0.058 | ❌ |
-| Chi-Square: Age Group (Child vs Adult) vs Survival | 15.56 | < 0.001 | ✅ |
+| Welch T-Test: Age (survivors vs non-survivors) | -2.05 | 0.041 | ✅ |
+| Chi-Square: Age Group (Child vs Adult) vs Survival | 12.36 | < 0.001 | ✅ |
 
-**Effect sizes:** Cramér's V (gender vs survival) = 0.541 (strong); Cohen's d (age) = -0.134 (negligible).
+**Effect sizes:** Cramér's V (gender vs survival) = 0.541 (strong); Cohen's d (age) = -0.157 (negligible/small).
 
-**Interpretation:** Gender, passenger class, fare, and age group are strongly associated with survival. No clear difference in mean age (p = 0.058), but age matters through children and its interaction with sex. Children under 16 survived at 59.0% vs 36.3% for adults (chi-square = 15.56, p < 0.001), and at 59.0% vs 16.4% for men. P-values are unadjusted for multiple comparisons; see Limitations.
+**Interpretation:** Gender, passenger class, fare, and age group are statistically associated with survival. On the 714 passengers with observed ages (missing ages not imputed), survivors were only slightly younger (Welch t = -2.05, p = 0.041, Cohen's d = -0.157 — a negligible/small effect). Children under 16 survived at 59.0% (49/83) vs 38.2% (241/631) for adults (chi-square = 12.36, p < 0.001); overall, men survived at 16.4%. P-values are unadjusted for multiple comparisons; see Limitations.
+
+**Age-test notes:** Both age hypothesis tests use the 714 passengers with an observed age from `data/raw/train.csv`; the 177 missing ages are excluded rather than imputed. **Child means age < 16 everywhere** — the same cut-off as the `Child` bucket in `reports/survival_by_age_group.csv` and `who == "child"`. The cleaned EDA file (age median-imputed to 28) is used only for descriptive EDA, not for age tests.
 
 ---
 
@@ -147,7 +149,7 @@ Titanic-survival-analysis/
 │   ├── raw/
 │   │   └── train.csv                    # Original dataset (891 × 15, unmodified)
 │   └── processed/
-│       └── titanic_cleaned.csv          # EDA/statistics-ready dataset (891 × 12, imputed)
+│       └── titanic_cleaned.csv          # EDA-ready dataset (891 × 12, imputed; descriptive EDA only)
 │
 ├── notebooks/
 │   ├── 01_data_understanding.ipynb      # Load, inspect, profile the raw data
@@ -220,7 +222,7 @@ jupyter lab
 
 Run the notebooks in order from the `notebooks/` folder: **01 → 02 → 03 → 04 → 05**.
 
-- `01`→`04` read `../data/raw/train.csv` and `../data/processed/titanic_cleaned.csv`; `02` regenerates the cleaned CSV, and `03`–`05` regenerate the reports and figures in `../reports/`.
+- `01`→`04` read `../data/raw/train.csv` and `../data/processed/titanic_cleaned.csv`; `02` regenerates the cleaned CSV, `04` also reads the raw data directly so its age tests use only the 714 observed ages, and `03`–`05` regenerate the reports and figures in `../reports/`.
 - `05` reads the raw data directly and takes about a minute (the 108-candidate GridSearchCV dominates the runtime).
 - The executed notebooks are committed with outputs, so the results are visible without re-running anything.
 
@@ -255,7 +257,7 @@ print(prediction, round(probability, 4))                      # 0 0.0709
 
 | Issue | Action |
 |---|---|
-| `age` missing (177 values, 19.87%) | Median imputation (median = 28) in the cleaned EDA file; in the ML notebook the median is fit inside each training fold |
+| `age` missing (177 values, 19.87%) | Median imputation (median = 28) only for the cleaned descriptive EDA file; age hypothesis tests use the 714 observed ages from raw data. In the ML notebook the median is fit inside each training fold |
 | `embarked` missing (2 values, 0.22%) | Most-frequent imputation (`S`) in the cleaned EDA file; in-fold imputation in the ML notebook |
 | `deck` missing (688 values, 77.22%) | Dropped (too sparse to impute reliably) |
 | `alive` column | Dropped (text copy of the target → target leakage) |
@@ -272,7 +274,8 @@ After cleaning, `data/processed/titanic_cleaned.csv` has **12 columns and 0 miss
 - Statistical association ≠ causation; the dataset is a small historical sample (891 passengers).
 - The held-out test set has only 179 passengers, so test metrics have wide uncertainty; a single split was used, not repeated nested CV.
 - The Tuned Random Forest's cross-validation ROC AUC (0.880) is mildly optimistic: its hyperparameters were chosen on the same 5 folds. The held-out test score (ROC AUC 0.837) is the unbiased estimate.
-- `04_statistical_analysis.ipynb` runs five hypothesis tests plus correlations without a multiple-comparison correction; the age tests also use imputed ages, which slightly shrinks variance.
+- `04_statistical_analysis.ipynb` runs five hypothesis tests plus correlations without a multiple-comparison correction. The two age tests use only the 714 passengers with observed ages; the 177 missing ages are excluded, not imputed. The descriptive EDA age groups use the cleaned file (missing ages imputed to 28), where the Child (<16) bucket is unaffected because the imputed value is 28.
+- The Tuned Random Forest is correct on only 5 more passengers than the no-training "women survive" rule (144 vs 139 of 179, +2.8 pp) — no meaningful improvement on this test set.
 - `titanic_cleaned.csv` contains EDA-ready imputations and is not used for model fitting or evaluation.
 - Model performance should be read alongside the confusion matrix and ROC curve, not as a claim about other passenger populations.
 

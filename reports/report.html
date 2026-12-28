@@ -187,11 +187,11 @@
     <tr><td>Overall survival rate</td><td>38.38% (95% Wilson CI: 35.25%–41.62%)</td></tr>
     <tr><td>Survival by gender</td><td>Female 74.20% vs Male 18.89%</td></tr>
     <tr><td>Survival by class</td><td>1st: 62.96% &nbsp;|&nbsp; 2nd: 47.28% &nbsp;|&nbsp; 3rd: 24.24%</td></tr>
-    <tr><td>Survival by age group</td><td>Child (&lt;16): 59.04% vs Adult: 36.26% (chi-square p &lt; 0.001)</td></tr>
+    <tr><td>Survival by age group</td><td>Child (&lt;16): 59.04% (49/83) vs Adult: 38.19% (241/631) on 714 observed ages (chi-square = 12.36, p &lt; 0.001)</td></tr>
     <tr><td>Traveling with family</td><td>With family: 50.56% vs Alone: 30.35%</td></tr>
     <tr><td>Best model</td><td>Tuned Random Forest</td></tr>
     <tr><td>Test accuracy</td><td>0.80 (ROC AUC 0.84)</td></tr>
-    <tr><td>Simple-rule baseline</td><td>"Women survive, men don't": 0.777 test accuracy (139/179); model beats it by 2.8 pp (5 passengers)</td></tr>
+    <tr><td>Simple-rule baseline</td><td>"Women survive, men don't": 0.777 test accuracy (139/179); model is correct on only 5 more passengers (144/179, +2.8 pp) — no meaningful improvement</td></tr>
   </table>
 </div>
 
@@ -250,7 +250,7 @@
       <tr><td>Simple rule: women survive, men don't</td><td>0.777</td><td>0.738</td><td>0.652</td><td>0.692</td><td>139/179</td></tr>
       <tr><td><strong>Tuned Random Forest</strong></td><td><strong>0.804</strong></td><td>0.827</td><td>0.623</td><td>0.711</td><td>144/179</td></tr>
     </table>
-    <p>The Tuned Random Forest beats the simple rule by <strong>2.8 percentage points</strong> (5 more passengers correct out of 179). The margin is modest: the simple rule is a strong baseline on this dataset.</p>
+    <p>The Tuned Random Forest is correct on only <strong>5 more passengers</strong> than the simple rule (144 vs 139 out of 179, +2.8 percentage points). This is <strong>no meaningful improvement</strong>: the no-training rule performs essentially as well on this test set, so the model's extra complexity is not justified by this single split.</p>
   </div>
   <div class="two-col">
     <div class="fig">
@@ -278,10 +278,10 @@
     <tr><td>Chi-Square: Gender vs Survival</td><td>260.72</td><td>&lt; 0.001</td><td><span class="badge-yes">Yes</span></td></tr>
     <tr><td>Chi-Square: Class vs Survival</td><td>102.89</td><td>&lt; 0.001</td><td><span class="badge-yes">Yes</span></td></tr>
     <tr><td>Mann-Whitney U: Fare</td><td>129,951.5</td><td>&lt; 0.001</td><td><span class="badge-yes">Yes</span></td></tr>
-    <tr><td>Welch T-Test: Age</td><td>-1.90</td><td>0.058</td><td><span class="badge-no">No</span></td></tr>
-    <tr><td>Chi-Square: Age Group (Child vs Adult) vs Survival</td><td>15.56</td><td>&lt; 0.001</td><td><span class="badge-yes">Yes</span></td></tr>
+    <tr><td>Welch T-Test: Age</td><td>-2.05</td><td>0.041</td><td><span class="badge-yes">Yes</span></td></tr>
+    <tr><td>Chi-Square: Age Group (Child vs Adult) vs Survival</td><td>12.36</td><td>&lt; 0.001</td><td><span class="badge-yes">Yes</span></td></tr>
   </table>
-  <div class="note"><strong>Interpretation:</strong> Gender, passenger class, fare, and age group are strongly associated with survival. No clear difference in mean age (p = 0.058), but age matters through children and its interaction with sex. Children under 16 survived at 59.0% vs 36.3% for adults (chi-square = 15.56, p &lt; 0.001), and at 59.0% vs 16.4% for men. Effect sizes: Cramér's V (gender) = 0.541 (strong); Cohen's d (age) = -0.134 (negligible). P-values are unadjusted for multiple comparisons.</div>
+  <div class="note"><strong>Interpretation:</strong> Gender, passenger class, fare, and age group are statistically associated with survival. On the 714 passengers with observed ages (missing ages not imputed), survivors were only slightly younger (Welch t = -2.05, p = 0.041; Cohen's d = -0.157, a negligible/small effect). Children under 16 survived at 59.0% (49/83) vs 38.2% (241/631) for adults (chi-square = 12.36, p &lt; 0.001); overall, men survived at 16.4%. Both age tests use the 714 observed ages from the raw data, and "Child" means under 16 — the same cut-off as the EDA age-group table and who == "child". Effect sizes: Cramér's V (gender) = 0.541 (strong). P-values are unadjusted for multiple comparisons.</div>
 </div>
 
 <!-- ================= DATA CLEANING ================= -->
@@ -289,7 +289,7 @@
   <h2>6. Data Cleaning Summary</h2>
   <table>
     <tr><th>Issue</th><th>Action Taken</th></tr>
-    <tr><td><code>age</code> missing (19.87%)</td><td>Median imputation in the EDA file; fit in-fold in the ML pipeline</td></tr>
+    <tr><td><code>age</code> missing (19.87%)</td><td>Median imputation in the EDA file only; fit in-fold in the ML pipeline; age hypothesis tests use the 714 observed ages</td></tr>
     <tr><td><code>embarked</code> missing (0.22%)</td><td>Most-frequent imputation</td></tr>
     <tr><td><code>deck</code> missing (77.22%)</td><td>Dropped (too sparse)</td></tr>
     <tr><td><code>alive</code> column</td><td>Dropped (target leakage)</td></tr>
